@@ -9,15 +9,20 @@ covers only what an agent must do differently here.
 
 - `docs/<topic>/` holds curated reference material and walkthroughs.
 - `examples/<topic>/` holds standalone snippets and command references.
-- `notes/` holds private, dated planning material: study plans, project
-  build plans, tooling ideas. It is deliberately outside the search index.
-- `scripts/wiki.sh` (aliased `w`) indexes only `docs/` and `examples/`.
-  Do not add `notes/` to it, and do not move a note into `docs/` unless
-  asked; the split is intentional.
+- `notes/` holds personal, dated planning material: study plans, project
+  build plans, tooling ideas. `notes/inbox/` is where `w new` puts quick
+  captures until they are filed.
+- `scripts/wiki.sh` (aliased `w`) is the one command: `w` picks by file name,
+  `w search TEXT` searches contents, `w new` captures, `w save` commits,
+  pulls, and pushes. By default it covers only `docs/` and `examples/`;
+  `notes/` is included only when the user says `all`. Keep that default, and
+  do not move a note into `docs/` unless asked; the split is intentional.
+- This repository is public, and the user knows it: "personal" means kept out
+  of the default search, not secret. Nothing sensitive belongs anywhere in it.
 
 ## Boundaries
 
-- Do not commit or push unless asked. Leave changes in the working tree and
+- Do not run `w save` yourself; it commits and pushes. Do not commit or push unless asked. Leave changes in the working tree and
   offer a Conventional Commit message labeled with the repository name.
 - Never write credentials, tokens, or shell history into a note, even as an
   example. Use obvious placeholders such as `<token>`.
@@ -41,6 +46,7 @@ covers only what an agent must do differently here.
 ## Verify a change
 
 ```bash
-./install.sh          # after touching install.sh; must print both aliases
-bash scripts/wiki.sh  # new docs/examples files must appear in the picker
+./test.sh                    # every fixture suite, including the w command
+./install.sh                 # after touching install.sh; must print both aliases
+bash scripts/wiki.sh --list  # new docs/examples files must appear in the list
 ```

@@ -54,7 +54,7 @@ entries for those keys, and preserves other repos' entries. It registers the
 current checkout without moving it. The registry supplies appdots' bulk
 repository helpers, including `home-status` and `home-pull`. Wikinotes has no
 `sync.sh`; rerun `./install.sh` to repair its registration.
-`./doctor.sh` checks only registration. For the unattended entrypoint, logs,
+`./doctor.sh` checks registration and that `fzf` is installed. For the unattended entrypoint, logs,
 exit codes, and fixtures, see [the installer contract](INSTALL.md).
 
 ---
@@ -67,11 +67,35 @@ exit codes, and fixtures, see [the installer contract](INSTALL.md).
 
 ---
 
+## 🧭 The `w` command
+
+| Command | What it does |
+|---------|--------------|
+| `w` | Pick a doc by file name (`docs/` and `examples/`) and open it |
+| `w all` | The same, including your `notes/` |
+| `w search TEXT` | Search inside files, pick a match, open it at that line |
+| `w search all TEXT` | The same, including `notes/` |
+| `w new [TITLE]` | Start a dated note in `notes/inbox/` and open it; with no title, today's running note |
+| `w save [MESSAGE]` | Commit everything, pull, and push, in one step |
+| `w status` | What has changed and not been saved yet |
+| `w help` | The list above |
+
+**Keeping machines in step.** Run `w save` when you finish writing; on another
+machine, `w save` (or `hp`) brings those notes in. If two machines changed the
+same lines, `w save` keeps your commit locally and tells you to resolve it.
+Your global commit guard still checks every save for secrets.
+
+**This repository is public.** `notes/` is "personal", not secret: it is only
+left out of the default search. Never write a credential anywhere in it.
+
+Search uses `ripgrep` when it is installed and `grep` otherwise. Add `--list`
+to a picker or search command to print the candidates instead of opening one.
+
 ## 🔍 Local Search
 
-The pickers index Markdown under `docs/` and `examples/` only. Private
-`notes/` are deliberately excluded. They search filenames; use `rg` below
-to search file contents. No index-build step is needed after an edit.
+`w` and `w search` cover Markdown and text files under `docs/` and
+`examples/`; add `all` to include `notes/`. No index-build step is needed
+after an edit.
 
 From the repo root, choose one of these entrypoints:
 
