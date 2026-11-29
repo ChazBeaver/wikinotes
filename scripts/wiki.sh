@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Neovim when present, otherwise vi, unless EDITOR says otherwise.
+OPEN_WITH="${EDITOR:-nvim}"
+command -v "$OPEN_WITH" >/dev/null 2>&1 || OPEN_WITH=vi
+
 # Resolve absolute path to repo root
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -13,5 +17,5 @@ FILE=$(find "$ROOT_DIR/docs" "$ROOT_DIR/examples" -type f -name "*.md" 2>/dev/nu
 
 # Open selected file if chosen
 if [[ -n "${FILE:-}" ]]; then
-  ${EDITOR:-nvim} "$FILE"
+  "$OPEN_WITH" "$FILE"
 fi

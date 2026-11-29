@@ -55,9 +55,19 @@ ensure_wikinotes_env() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  # The same words every personal repository accepts:
+  #   ./install.sh          register this checkout (also: ./install.sh full)
+  #   ./install.sh list     show the single profile
+  #   ./install.sh check    prerequisite check only
+  # Add --non-interactive for the unattended run that Setupdots uses.
+  case "${1:-}" in
+    list) shift; set -- --list "$@" ;;
+    check) shift; set -- --check "$@" ;;
+    full|reinstall) shift; if (( $# )); then set -- --profile full "$@"; fi ;;
+  esac
   if (( $# )); then
     case "$1" in
-      --non-interactive|--check|--log-dir|--help|-h)
+      --non-interactive|--check|--log-dir|--list|--profile|--with|--without|--packages|--help|-h)
         ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
         command -v python3 >/dev/null || { printf '%s\n' 'Install Python 3 before unattended registration.' >&2; exit 4; }
         exec python3 -B "$ROOT/scripts/unattended-install.py" "$@" ;;

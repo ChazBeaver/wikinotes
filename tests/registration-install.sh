@@ -4,6 +4,11 @@ IFS=$'\n\t'
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 fixture="$(mktemp -d)"
 trap 'rm -rf -- "$fixture"' EXIT
+# The doctor also needs fzf; provide one so this suite does not depend on the machine.
+tool_dir="$(mktemp -d)"
+printf '#!/bin/sh\n' > "$tool_dir/fzf"
+chmod +x "$tool_dir/fzf"
+export PATH="$tool_dir:$PATH"
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 export DOTFILES_REGISTRY_FILE="$fixture/registry" XDG_STATE_HOME="$fixture/state"
 original_home="$HOME"

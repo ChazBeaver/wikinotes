@@ -6,8 +6,9 @@ in `~/.dotfiles-env.sh`; it preserves other repositories' entries and repairs
 its own duplicates. The no-argument `./install.sh` remains available.
 
 Registration supports Linux and macOS. Search-tool installation remains with
-Appdots. The doctor checks the checkout export and both aliases only; it does
-not verify note content, search-tool availability, or restored personal files.
+Appdots (`fzf` is in its `core` group). The doctor checks the checkout export,
+both aliases, and that `fzf` is installed; it does not verify note content or
+restored personal files. `./test.sh` runs every fixture.
 
 Registration requires a writable registry parent directory and the standard
 Bash, awk, mktemp, and mv commands. It needs no package installation, network
@@ -15,14 +16,26 @@ access, or administrative privileges. For isolated checks, set
 `DOTFILES_REGISTRY_FILE` to an explicit registry path with an existing parent;
 the installer and doctor both honor it without changing `HOME`.
 
-Run `bash tests/env.sh`, `bash tests/registration-install.sh`, and
-`bash tests/unattended.sh` for the registration and installer fixtures.
+Run `bash tests/env.sh`, `bash tests/registration-install.sh`,
+`bash tests/profile-contract.sh`, and `bash tests/unattended.sh` for the
+registration and installer fixtures.
+
+## Profiles
+
+Wikinotes only registers its checkout, so it has a single profile, `full`,
+and no optional groups. The installer still accepts the options shared by
+every personal repository so that Setupdots can call each one the same way:
+`./install.sh list` prints the menu, `./install.sh full` is the same as
+plain `./install.sh`, and `--profile full` is accepted. Any
+other profile, any `--with` or `--without` group, stops with exit 2 before
+anything changes.
 
 ## Calling contract
 
 ```bash
-./install.sh --check
-./install.sh --non-interactive
+./install.sh --list
+./install.sh --check [--profile full]
+./install.sh --non-interactive [--profile full]
 # Optional parent directory for this run's private logs:
 ./install.sh --non-interactive --log-dir /path/outside/git/install-logs
 ./install.sh --help

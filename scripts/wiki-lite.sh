@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Neovim when present, otherwise vi, unless EDITOR says otherwise.
+OPEN_WITH="${EDITOR:-nvim}"
+command -v "$OPEN_WITH" >/dev/null 2>&1 || OPEN_WITH=vi
+
 # Get the absolute path to the repo root
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -17,5 +21,5 @@ if [[ -n "${FILE:-}" ]]; then
   grep -E '^#|^##|^###' "$FILE" || cat "$FILE"
   echo "================================"
   read -rp "Open in editor? [y/N]: " CONFIRM
-  [[ "$CONFIRM" =~ ^[Yy]$ ]] && ${EDITOR:-nvim} "$FILE"
+  [[ "$CONFIRM" =~ ^[Yy]$ ]] && "$OPEN_WITH" "$FILE"
 fi
