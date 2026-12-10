@@ -62,6 +62,7 @@ exit codes, and fixtures, see [the installer contract](INSTALL.md).
 ## 📁 Project Structure
 
 - `docs/` – All documentation organized by topic
+- `docs/runbooks/` – Fixes for real problems: symptom, check, fix script, and a message to hand an agent
 - `examples/` – Standalone scripts, helper files, and reusable snippets
 - `scripts/` – Utility scripts for local use (e.g., fuzzy search)
 

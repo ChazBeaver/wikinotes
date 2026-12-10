@@ -9,6 +9,13 @@ covers only what an agent must do differently here.
 
 - `docs/<topic>/` holds curated reference material and walkthroughs.
 - `examples/<topic>/` holds standalone snippets and command references.
+- `docs/runbooks/` holds fixes for problems hit on a real machine, named
+  `<topic>-troubleshooting.md`: symptom, dated cause, what was ruled out, a
+  Check section, the fix as a script, and a message to paste into an agent.
+  Write them for any machine: no hostnames, usernames, home paths, device
+  names or addresses, serials, or IPs. Reach the repository through
+  `$WIKINOTES_DIR`, and give the user any `sudo` step to run rather than
+  running it.
 - `notes/` holds personal, dated planning material: study plans, project
   build plans, tooling ideas. `notes/inbox/` is where `w new` puts quick
   captures until they are filed.
@@ -26,6 +33,11 @@ covers only what an agent must do differently here.
   offer a Conventional Commit message labeled with the repository name.
 - Never write credentials, tokens, or shell history into a note, even as an
   example. Use obvious placeholders such as `<token>`.
+- Never write identifying details either: the user's name, login, email,
+  hostname, home directory path, MAC addresses, or device model names. Use
+  `~`, `$HOME`, `$WIKINOTES_DIR`, or placeholders such as `your-name`.
+  `tests/privacy.sh` checks `docs/`, `examples/`, and `notes/` for this machine's
+  identifiers and for MAC addresses; never weaken it to make a file pass.
 - `install.sh` is the only thing that touches `~/.dotfiles-env.sh`. It
   persists `WIKINOTES_DIR` and the `wikinotes` and `w` aliases and is safe
   to re-run. Do not add aliases anywhere else.

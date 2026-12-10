@@ -1,6 +1,6 @@
 # Agentic Remediation Platform: Master Build Plan
 
-**Owner:** Chaz Beaver
+**Owner:** the repository owner
 **Created:** 2026-09-24
 **Status:** Planning. Nothing built yet.
 **Purpose of this file:** A complete, self-contained build plan that can be handed to any coding agent or read cold months from now. It captures the goal, the architecture, every major component, the phased schedule, the hard rules, and the decisions already made. Read all of it before doing anything.
@@ -35,7 +35,7 @@
 12. [Metrics definitions](#12-metrics-definitions)
 13. [Decision log](#13-decision-log)
 14. [Open questions](#14-open-questions)
-15. [Patterns borrowed from two42](#15-patterns-borrowed-from-two42)
+15. [Patterns borrowed from a reference app](#15-patterns-borrowed-from-a-reference-app)
 16. [Handoff instructions for an agent](#16-handoff-instructions-for-an-agent)
 17. [References](#17-references)
 
@@ -43,13 +43,13 @@
 
 ## 1. Why this project exists
 
-Chaz is a senior platform engineer on a Big Bang based EKS platform in AWS GovCloud (DoD, cATO, STIG remediation, Iron Bank images, ArgoCD and Flux, Istio, Prometheus). Kubernetes is a strength. Terraform and AWS breadth are self-identified weak points. The certification path for the next 24 months is Terraform Associate 004 (Nov 2026), Security+ renewal via CertMaster CE (by Feb 27, 2027), AWS Solutions Architect Associate (May 2027), AWS DevOps Engineer Professional (Jan or Feb 2028), CKA retake (Apr 2028, current CKA expired June 27, 2026), then CKS (Sep 2028). Kubernetes certs are deliberately last. The dated study plan is in `notes/study-plan/September_24_2026_STUDY_PLAN.md`.
+The owner is a senior platform engineer on a hardened EKS platform in a regulated AWS environment (compliance-driven STIG remediation, hardened base images, ArgoCD and Flux, Istio, Prometheus). Kubernetes is a strength. Terraform and AWS breadth are self-identified weak points. The certification path for the next 24 months is Terraform Associate 004 (Nov 2026), Security+ renewal via CertMaster CE (by Feb 27, 2027), AWS Solutions Architect Associate (May 2027), AWS DevOps Engineer Professional (Jan or Feb 2028), CKA retake (Apr 2028, current CKA expired June 27, 2026), then CKS (Sep 2028). Kubernetes certs are deliberately last. The dated study plan is in `notes/study-plan/September_24_2026_STUDY_PLAN.md`.
 
-This project is the single build that exercises all of that at once and adds the AI engineering skill Chaz wants: designing, running, securing, and optimizing agentic workflows without touching model training.
+This project is the single build that exercises all of that at once and adds the AI engineering skill the owner wants: designing, running, securing, and optimizing agentic workflows without touching model training.
 
 **The idea in one sentence:** security and compliance findings discovered in a live Kubernetes cluster become tickets, agents fix them and open pull requests, other agents review, GitOps deploys, and an agent verifies the finding is gone and files the compliance evidence, with a human approving every merge and every infrastructure apply.
 
-It is the UBI8 to UBI9 migration Chaz did by hand at work, turned into a system. It differs from Dependabot and Renovate because those handle mechanical version bumps. This handles fixes that need context: a Helm value, a NetworkPolicy, a Terraform misconfiguration, a hardened image swap, and it produces the evidence a continuous ATO process wants.
+It is the UBI8 to UBI9 migration the owner once did by hand, turned into a system. It differs from Dependabot and Renovate because those handle mechanical version bumps. This handles fixes that need context: a Helm value, a NetworkPolicy, a Terraform misconfiguration, a hardened image swap, and it produces the evidence a continuous ATO process wants.
 
 ---
 
@@ -88,7 +88,7 @@ It is the UBI8 to UBI9 migration Chaz did by hand at work, turned into a system.
 - **Time:** 4 to 6 hours per week alongside certification study. Phases are sized for that.
 - **Money:** AWS under $120 per month when the cluster is up, near zero when torn down. Model API spend capped at $50 per month. See section 11.
 - **Employment:** Before any paid use of this work, read the employment agreement for IP assignment and outside-work clauses. With a security clearance, outside income may need to be reported.
-- **Public repo:** Never commit credentials, account IDs in plain text where avoidable, or anything from the employer. This is a personal project built on personal accounts.
+- **Public repo:** Never commit credentials, account IDs in plain text where avoidable, or anything from an employer. This is a personal project built on personal accounts.
 - **GovCloud compatibility:** Only use AWS services and Kubernetes patterns that exist in GovCloud. When in doubt, check the GovCloud service list before adopting a service.
 
 ---
@@ -117,7 +117,7 @@ It is the UBI8 to UBI9 migration Chaz did by hand at work, turned into a system.
 
 ### 5.2 Components
 
-| Layer | Technology | Chaz's skill it exercises |
+| Layer | Technology | Skill it exercises |
 |---|---|---|
 | Infrastructure | Terraform modules, S3 backend, IAM, IRSA, KMS, ECR, budgets | Terraform, AWS |
 | Cluster | EKS with managed node groups, ArgoCD app-of-apps | Kubernetes, AWS |
@@ -241,7 +241,7 @@ Each component lists purpose, decisions already made, tasks, and acceptance crit
 
 ### 8.1 Terraform foundation
 
-**Purpose:** Every piece of AWS infrastructure is Terraform, written by hand by Chaz during Phase 0 as Terraform Associate study, then maintained by agents under review.
+**Purpose:** Every piece of AWS infrastructure is Terraform, written by hand during Phase 0 as Terraform Associate study, then maintained by agents under review.
 
 **Decisions:**
 - Plain Terraform, no Terragrunt. Work uses Terragrunt, and the point is to learn what Terraform does on its own.
@@ -286,7 +286,7 @@ Each component lists purpose, decisions already made, tasks, and acceptance crit
 4. Install metrics-server and the EBS CSI driver through ArgoCD.
 
 **Acceptance criteria:**
-- `kubectl get nodes` shows ready nodes from Chaz's workstation using an IAM identity, not a static kubeconfig token.
+- `kubectl get nodes` shows ready nodes from the owner's workstation using an IAM identity, not a static kubeconfig token.
 - A pod that violates the restricted standard is rejected in the agent namespace.
 
 ### 8.3 GitOps delivery
@@ -412,11 +412,11 @@ NIST 800-53 controls this finding relates to, from docs/security/control-mapping
 
 **Decisions:**
 - Archon is the workflow engine. It is free, open source, runs DAG workflows in isolated git worktrees, supports approval gates, per-node model selection, per-node budgets, and a network sandbox. Do not write a custom orchestrator.
-- Phase 2 and 3 run Archon on Chaz's workstation with a GitHub webhook through a tunnel, exactly as two42 does. Phase 4 moves it into the cluster.
+- Phase 2 and 3 run Archon on the owner's workstation with a GitHub webhook through a tunnel, as the reference app does. Phase 4 moves it into the cluster.
 - In-cluster design: an Archon server Deployment receives GitHub webhooks through an Ingress with signature verification, and dispatches each workflow run as a Kubernetes Job from a purpose-built runner image. The Job runs as a dedicated service account with an IRSA role from 8.1.
 - Runner Job spec: restricted Pod Security Standard, read-only root filesystem except a work volume, no service account token automount except when the workflow needs the Kubernetes API, CPU and memory limits, `activeDeadlineSeconds` set, and a NetworkPolicy allowing egress only to the git host, the model API, and the Kubernetes API when required.
 - The runner image is built by CI, signed, and admitted only with a valid signature.
-- Model providers: primary is the provider Chaz already uses. Archon supports switching per node. A secondary provider through Bedrock is a Phase 4 goal so the design is not single-vendor.
+- Model providers: primary is the provider the owner already uses. Archon supports switching per node. A secondary provider through Bedrock is a Phase 4 goal so the design is not single-vendor.
 
 **Tasks (Phase 2, local):**
 1. Install Archon, initialize `.archon/` in the platform repo, configure GitHub webhook per the Archon GitHub guide.
@@ -546,7 +546,7 @@ remediation:
   issue: https://github.com/.../issues/123
   pull_request: https://github.com/.../pull/124
   merged_at: 2026-11-03T09:12:00Z
-  merged_by: chaz
+  merged_by: owner
   change_summary: "Bumped base image from ubi9:9.3 to ubi9:9.4"
   agent_runs:
     - workflow: remediate-finding
@@ -568,11 +568,11 @@ verification:
 
 ### 8.11 Multi-tenancy
 
-**Purpose:** Mirror the friend's multi-tenant cluster and the Big Bang platform's namespace isolation, and give the agents multiple targets.
+**Purpose:** Mirror a multi-tenant cluster and a hardened platform's namespace isolation, and give the agents multiple targets.
 
 **Decisions:**
 - One namespace per tenant, created by an ApplicationSet from a list in git.
-- Default-deny NetworkPolicy ingress and egress in every tenant namespace as the isolation floor, with explicit allow policies composed on top. Same principle as two42's restrictive row-level security floor.
+- Default-deny NetworkPolicy ingress and egress in every tenant namespace as the isolation floor, with explicit allow policies composed on top. Same principle as the reference app's restrictive row-level security floor.
 - Kyverno generates the default-deny policy, resource quota, and limit range on namespace creation.
 - A **tenancy leak suite** runs on a schedule: a test pod in tenant A tries to reach tenant B's service, the agent namespace, and the metadata endpoint. Every attempt must fail. The suite also asserts that tenant B actually has a running service, so a green run cannot be vacuous.
 
@@ -587,7 +587,7 @@ verification:
 - Tracking tags such as issue numbers or phase names are banned from code comments and live in commits and PR bodies. A simple grep in CI enforces it.
 - Conventional Commits. release-please opens release PRs. Only `feat`, `fix`, and `perf` trigger releases.
 - Renovate with a personal shared preset: minimum release age of 3 days, vulnerability updates fast-tracked, non-major updates grouped into one PR, Helm chart and container digest updates enabled.
-- Watch-and-self-deactivate workflows for holds: when a pinned upstream (Big Bang release, Trivy Operator major, Kyverno major) reaches a version that lifts a documented hold, open a tracking issue and stop.
+- Watch-and-self-deactivate workflows for holds: when a pinned upstream (platform release, Trivy Operator major, Kyverno major) reaches a version that lifts a documented hold, open a tracking issue and stop.
 - Plans live in `docs/plans/` with a status line, a phase table, an objective, a gate, and non-goals. They are kept after implementation as design records.
 
 ---
@@ -596,7 +596,7 @@ verification:
 
 These apply to any agent working in the platform repo, whether an interactive session or an Archon run. Copy them into `AGENTS.md` when the repo is created.
 
-1. **Never merge.** A PR is merged only when Chaz names that specific PR in a direct instruction. Green CI, "looks good", an approved plan, or an implied next step do not authorize a merge. Open a draft and stop.
+1. **Never merge.** A PR is merged only when the owner names that specific PR in a direct instruction. Green CI, "looks good", an approved plan, or an implied next step do not authorize a merge. Open a draft and stop.
 2. **Never run `terraform apply` or `terraform destroy`.** Plan is fine. Apply runs from the manual workflow with environment approval.
 3. **Never touch IAM, KMS, secrets, or budgets in a remediation.** Label `needs-human`.
 4. **Never weaken a policy to make a finding go away.** Moving Kyverno from enforce to audit, adding a `PolicyException`, or adding a Trivy ignore is a human decision and needs an inventory entry.
@@ -639,7 +639,7 @@ Each phase has a plan document in `docs/plans/` once work starts. Dates align wi
 ### Phase 2: Tickets and the first agent (Feb to Apr 2027, alongside AWS SAA)
 
 **Objective:** 8.6 fully, and the `triage-finding` workflow from 8.8 running on the workstation.
-**Gate:** Findings become tickets Chaz would actually want to receive. No duplicates across ten runs. Triage labels are correct on twenty findings reviewed by hand.
+**Gate:** Findings become tickets the owner would actually want to receive. No duplicates across ten runs. Triage labels are correct on twenty findings reviewed by hand.
 **Tasks:**
 - Write and deploy the findings-to-issues CronJob. Deterministic only at first.
 - Add the summary and proposal model calls.
@@ -650,7 +650,7 @@ Each phase has a plan document in `docs/plans/` once work starts. Dates align wi
 ### Phase 3: The loop closes (May to Jul 2027, June and July are a no-exam window)
 
 **Objective:** `remediate-finding`, `review-remediation`, and `verify-remediation` from 8.8, the review layer from 8.9, and evidence from 8.10.
-**Gate:** Three findings on the canary app go from detection to verified evidence record with Chaz doing nothing but approving the merge. Metrics from section 2 are all populated.
+**Gate:** Three findings on the canary app go from detection to verified evidence record with the owner doing nothing but approving the merge. Metrics from section 2 are all populated.
 **Tasks:**
 - Worker workflow on image-bump and helm-value categories only.
 - Reviewer workflow and CodeRabbit side by side. Start tracking disagreement.
@@ -746,9 +746,9 @@ superseded by the readiness correction in section 7, recorded on 2026-10-27.
 
 ---
 
-## 15. Patterns borrowed from two42
+## 15. Patterns borrowed from a reference app
 
-Chaz's friend runs `cwaits6/two42`, a Next.js and Supabase app whose application code is irrelevant here but whose operations are worth copying. Reviewed on 2026-09-24.
+The reference app is a friend's Next.js and Supabase app whose application code is irrelevant here but whose operations are worth copying. Reviewed on 2026-09-24.
 
 **Copy these:**
 1. Two-layer agent instructions: a short tool-agnostic `AGENTS.md` and a long file of hard rules where every rule names the lint or guard that enforces it, and rules with no enforcement are called out as needing the most care.
@@ -765,10 +765,10 @@ Chaz's friend runs `cwaits6/two42`, a Next.js and Supabase app whose application
 12. Archon authoring rules: bash for deterministic work, `output_format` on every node a `when:` reads, `trigger_rule: none_failed_min_one_success` after conditional branches, fresh context plus artifacts, cheap models for glue, validate before shipping.
 
 **Do not copy:**
-- Vendoring skills twice under `.agents/skills` and `.claude/skills`. Chaz's agentdots repo already solves this with one source.
+- Vendoring skills twice under `.agents/skills` and `.claude/skills`. The owner's agentdots repo already solves this with one source.
 - Running Archon on a dev machine behind a tunnel as the permanent design. That is Phase 2 and 3 only.
 
-**What this project adds that two42 does not have:**
+**What this project adds that the reference app does not have:**
 - Runtime findings from the live cluster, not just repository scans.
 - Infrastructure as the remediation target.
 - Kubernetes-native sandboxed agent execution.
@@ -781,7 +781,7 @@ Chaz's friend runs `cwaits6/two42`, a Next.js and Supabase app whose application
 If you are an agent picking this up:
 
 1. Read this whole file. Then read the current phase's plan in `docs/plans/` if the platform repo exists. If it does not exist yet, Phase 0 is the starting point and the first task is creating the repo skeleton from section 6.1 and `AGENTS.md` from section 9.
-2. Confirm the current date and find the current phase from section 10. Ask Chaz which task is next if the phase plan does not say.
+2. Confirm the current date and find the current phase from section 10. Ask the owner which task is next if the phase plan does not say.
 3. Work in the smallest increment that satisfies one acceptance criterion. Open a draft PR. Do not merge.
 4. Every AWS change goes through Terraform. Never use the console or CLI to create resources, except the one-time state bootstrap.
 5. Before writing any Terraform, check the GovCloud service list for the service in question.
@@ -790,7 +790,7 @@ If you are an agent picking this up:
 8. Cost matters. If a task would leave resources running, say so and confirm the teardown plan.
 9. Do not widen scope. Phase non-goals are real. The temptation is to build all four workflows at once. Build the triage script first and make the tickets good.
 
-**Conventions from Chaz's other repos that apply here:**
+**Conventions from the owner's other repos that apply here:**
 - Conventional Commits and Conventional Branch names.
 - Bash scripts use `set -euo pipefail` and `IFS=$'\n\t'`.
 - Do not commit or push unless asked. Leave changes in the working tree and offer a message.
@@ -801,7 +801,6 @@ If you are an agent picking this up:
 ## 17. References
 
 **Project inputs**
-- two42 repository: https://github.com/cwaits6/two42
 - krypsis-io reusable workflows: https://github.com/krypsis-io/.github
 - Archon: https://archon.diy
 

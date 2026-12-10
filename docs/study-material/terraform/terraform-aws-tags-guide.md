@@ -28,7 +28,7 @@ provider "aws" {
     tags = {
       Environment = "dev"
       Project     = "wikinotes-lab"
-      Owner       = "chaz"
+      Owner       = "your-name"
       ManagedBy   = "terraform"
     }
   }
@@ -82,11 +82,11 @@ resource "aws_instance" "web" {
 ## How the layers combine
 
 ```text
-default_tags  (provider)       Environment=dev   Owner=chaz
+default_tags  (provider)       Environment=dev   Owner=your-name
       +
 tags          (resource)       Name=web-01       Environment=staging
       =
-tags_all      (what AWS gets)  Name=web-01  Owner=chaz  Environment=staging
+tags_all      (what AWS gets)  Name=web-01  Owner=your-name  Environment=staging
 ```
 
 - **The resource wins** when both set the same key.
